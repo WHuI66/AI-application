@@ -1,0 +1,742 @@
+<div id="corn-irrigation-system-map" class="project-viz" data-scenario="normal" aria-labelledby="corn-viz-title">
+  <style>
+    #corn-irrigation-system-map {
+      width: 100%;
+      color: var(--foreground);
+    }
+
+    #corn-irrigation-system-map .viz-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    #corn-irrigation-system-map .viz-head p {
+      margin: 4px 0 0;
+      max-width: 42rem;
+    }
+
+    #corn-irrigation-system-map .scenario-controls {
+      margin-bottom: 16px;
+    }
+
+    #corn-irrigation-system-map .scenario-controls .btn {
+      white-space: normal;
+    }
+
+    #corn-irrigation-system-map .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    #corn-irrigation-system-map .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    #corn-irrigation-system-map .section-title h3 {
+      margin: 0;
+    }
+
+    #corn-irrigation-system-map .field-map {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background:
+        linear-gradient(90deg, color-mix(in srgb, var(--green) 7%, transparent) 1px, transparent 1px) 0 0 / 28px 28px,
+        linear-gradient(color-mix(in srgb, var(--green) 7%, transparent) 1px, transparent 1px) 0 0 / 28px 28px,
+        color-mix(in srgb, var(--background) 92%, var(--green));
+    }
+
+    #corn-irrigation-system-map .field-map::after {
+      content: "";
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      bottom: 25px;
+      height: 3px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--blue) 58%, transparent);
+      pointer-events: none;
+    }
+
+    #corn-irrigation-system-map .zone {
+      position: relative;
+      min-height: 128px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--background) 90%, transparent);
+      transition: background-color 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+    }
+
+    #corn-irrigation-system-map .zone-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    #corn-irrigation-system-map .zone-name {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+    }
+
+    #corn-irrigation-system-map .rows {
+      display: grid;
+      gap: 5px;
+      color: var(--muted-foreground);
+    }
+
+    #corn-irrigation-system-map .row-line {
+      height: 2px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--green) 42%, transparent);
+    }
+
+    #corn-irrigation-system-map .sensor-point {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      align-self: flex-start;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--blue) 11%, transparent);
+      color: var(--foreground);
+    }
+
+    #corn-irrigation-system-map .sensor-point::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    #corn-irrigation-system-map .zone-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted-foreground);
+    }
+
+    #corn-irrigation-system-map .pipe-tail {
+      position: absolute;
+      z-index: 1;
+      left: 50%;
+      bottom: -12px;
+      width: 2px;
+      height: 15px;
+      background: color-mix(in srgb, var(--blue) 45%, transparent);
+    }
+
+    #corn-irrigation-system-map .zone:nth-child(1) .pipe-tail,
+    #corn-irrigation-system-map .zone:nth-child(2) .pipe-tail {
+      display: none;
+    }
+
+    #corn-irrigation-system-map[data-scenario="normal"] .zone[data-zone="2"],
+    #corn-irrigation-system-map[data-scenario="offline"] .zone[data-zone="2"] {
+      border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+      background: color-mix(in srgb, var(--primary) 11%, var(--background));
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 28%, transparent);
+    }
+
+    #corn-irrigation-system-map[data-scenario="soil-fault"] .zone[data-zone="2"] {
+      border-color: color-mix(in srgb, var(--destructive) 58%, var(--border));
+      background: color-mix(in srgb, var(--destructive) 10%, var(--background));
+    }
+
+    #corn-irrigation-system-map[data-scenario="dry-fault"] .field-map::after {
+      background: color-mix(in srgb, var(--destructive) 65%, transparent);
+    }
+
+    #corn-irrigation-system-map .system-column {
+      display: grid;
+      gap: 14px;
+    }
+
+    #corn-irrigation-system-map .lane {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--background) 94%, var(--blue));
+    }
+
+    #corn-irrigation-system-map .lane.power {
+      background: color-mix(in srgb, var(--background) 94%, var(--orange));
+    }
+
+    #corn-irrigation-system-map .lane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    #corn-irrigation-system-map .lane-head strong {
+      font-weight: 500;
+    }
+
+    #corn-irrigation-system-map .flow-list {
+      display: grid;
+      gap: 6px;
+    }
+
+    #corn-irrigation-system-map .flow-node {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--background) 88%, transparent);
+      transition: opacity 180ms ease, background-color 180ms ease;
+    }
+
+    #corn-irrigation-system-map .flow-node > i {
+      color: var(--muted-foreground);
+    }
+
+    #corn-irrigation-system-map .flow-node .node-copy {
+      min-width: 0;
+    }
+
+    #corn-irrigation-system-map .flow-node .node-copy strong {
+      display: block;
+      font-weight: 500;
+    }
+
+    #corn-irrigation-system-map .flow-node .node-copy span {
+      display: block;
+      color: var(--muted-foreground);
+    }
+
+    #corn-irrigation-system-map .flow-node[data-status="ok"] {
+      background: color-mix(in srgb, var(--green) 8%, var(--background));
+    }
+
+    #corn-irrigation-system-map .flow-node[data-status="active"] {
+      background: color-mix(in srgb, var(--primary) 10%, var(--background));
+    }
+
+    #corn-irrigation-system-map .flow-node[data-status="warn"] {
+      background: color-mix(in srgb, var(--orange) 12%, var(--background));
+    }
+
+    #corn-irrigation-system-map .flow-node[data-status="fault"] {
+      background: color-mix(in srgb, var(--destructive) 11%, var(--background));
+    }
+
+    #corn-irrigation-system-map .flow-node[data-status="off"] {
+      opacity: 0.72;
+    }
+
+    #corn-irrigation-system-map .state {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    #corn-irrigation-system-map .state::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--muted-foreground);
+    }
+
+    #corn-irrigation-system-map .flow-node[data-status="ok"] .state::before {
+      background: var(--green);
+    }
+
+    #corn-irrigation-system-map .flow-node[data-status="active"] .state::before {
+      background: var(--primary);
+    }
+
+    #corn-irrigation-system-map .flow-node[data-status="warn"] .state::before {
+      background: var(--orange);
+    }
+
+    #corn-irrigation-system-map .flow-node[data-status="fault"] .state::before {
+      background: var(--destructive);
+    }
+
+    #corn-irrigation-system-map .flow-node[data-status="off"] .state::before {
+      background: var(--muted-foreground);
+    }
+
+    #corn-irrigation-system-map .chain-arrow {
+      width: 1px;
+      height: 8px;
+      margin: -2px auto;
+      background: var(--border);
+    }
+
+    #corn-irrigation-system-map .cloud-node {
+      margin-top: 7px;
+      background: color-mix(in srgb, var(--background) 90%, var(--purple));
+      transition: opacity 180ms ease;
+    }
+
+    #corn-irrigation-system-map[data-scenario="offline"] .cloud-node {
+      opacity: 0.46;
+    }
+
+    #corn-irrigation-system-map .safety-line {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--orange) 11%, transparent);
+    }
+
+    #corn-irrigation-system-map .safety-line i {
+      flex: none;
+      margin-top: 2px;
+    }
+
+    #corn-irrigation-system-map .status-strip {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    #corn-irrigation-system-map .status-strip > i {
+      flex: none;
+      margin-top: 2px;
+    }
+
+    #corn-irrigation-system-map .decision {
+      margin: 0;
+      min-height: 3rem;
+    }
+
+    #corn-irrigation-system-map .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 10px;
+      color: var(--muted-foreground);
+    }
+
+    #corn-irrigation-system-map .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    #corn-irrigation-system-map .legend i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    @media (max-width: 680px) {
+      #corn-irrigation-system-map .layout {
+        grid-template-columns: 1fr;
+      }
+
+      #corn-irrigation-system-map .zone {
+        min-height: 116px;
+      }
+    }
+
+    @media (max-width: 390px) {
+      #corn-irrigation-system-map .field-map {
+        grid-template-columns: 1fr;
+      }
+
+      #corn-irrigation-system-map .field-map::after,
+      #corn-irrigation-system-map .pipe-tail {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #corn-irrigation-system-map * {
+        transition: none !important;
+      }
+    }
+  </style>
+
+  <div class="viz-head">
+    <div>
+      <h2 id="corn-viz-title">三亩玉米灌溉系统 · 本地控制与失效边界</h2>
+      <p class="text-small text-muted">四个轮灌区、三处根区监测站；云端只参与遥测与通知，水泵启停由本地控制器和安全联锁决定。</p>
+    </div>
+    <span class="viz-badge" data-tooltip="220 V 动力回路位于认证电气柜内，不进入 ESP32 低压主板">
+      <i data-lucide="shield-alert" aria-hidden="true"></i>
+      220 V 隔离边界
+    </span>
+  </div>
+
+  <div class="viz-controls scenario-controls" role="group" aria-label="运行场景">
+    <button type="button" class="btn" data-scenario-button="normal" aria-pressed="true">正常轮灌</button>
+    <button type="button" class="btn" data-scenario-button="offline" aria-pressed="false">外网中断</button>
+    <button type="button" class="btn" data-scenario-button="soil-fault" aria-pressed="false">土壤探头失联</button>
+    <button type="button" class="btn" data-scenario-button="dry-fault" aria-pressed="false">缺水或无流量</button>
+    <button type="button" class="btn" data-scenario-button="power-return" aria-pressed="false">市电恢复</button>
+  </div>
+
+  <div class="layout">
+    <section aria-labelledby="field-title">
+      <div class="section-title">
+        <h3 id="field-title">田间分区</h3>
+        <span class="text-small text-muted">约 500 m² / 区</span>
+      </div>
+
+      <div class="field-map">
+        <div class="zone" data-zone="1">
+          <div class="zone-top">
+            <div>
+              <div class="zone-name"><i data-lucide="sprout" aria-hidden="true"></i>1 区</div>
+              <span class="text-small text-muted">玉米行组 A</span>
+            </div>
+            <span class="viz-badge">待机</span>
+          </div>
+          <div class="sensor-point text-small">S1 · 20/40/60 cm</div>
+          <div class="rows" aria-hidden="true">
+            <span class="row-line"></span>
+            <span class="row-line"></span>
+            <span class="row-line"></span>
+          </div>
+          <div class="zone-line text-small"><i data-lucide="droplets" aria-hidden="true"></i>滴灌支管</div>
+          <span class="pipe-tail" aria-hidden="true"></span>
+        </div>
+
+        <div class="zone" data-zone="2">
+          <div class="zone-top">
+            <div>
+              <div class="zone-name"><i data-lucide="sprout" aria-hidden="true"></i>2 区</div>
+              <span class="text-small text-muted">玉米行组 B</span>
+            </div>
+            <span id="zone2Status" class="viz-badge">轮灌中</span>
+          </div>
+          <div class="sensor-point text-small">S2 · 20/40/60 cm</div>
+          <div class="rows" aria-hidden="true">
+            <span class="row-line"></span>
+            <span class="row-line"></span>
+            <span class="row-line"></span>
+          </div>
+          <div class="zone-line text-small"><i data-lucide="droplets" aria-hidden="true"></i>滴灌支管</div>
+          <span class="pipe-tail" aria-hidden="true"></span>
+        </div>
+
+        <div class="zone" data-zone="3">
+          <div class="zone-top">
+            <div>
+              <div class="zone-name"><i data-lucide="sprout" aria-hidden="true"></i>3 区</div>
+              <span class="text-small text-muted">玉米行组 C</span>
+            </div>
+            <span class="viz-badge">待机</span>
+          </div>
+          <div class="text-small text-muted">以 S2 与 S3 对照根区数据</div>
+          <div class="rows" aria-hidden="true">
+            <span class="row-line"></span>
+            <span class="row-line"></span>
+            <span class="row-line"></span>
+          </div>
+          <div class="zone-line text-small"><i data-lucide="droplets" aria-hidden="true"></i>滴灌支管</div>
+          <span class="pipe-tail" aria-hidden="true"></span>
+        </div>
+
+        <div class="zone" data-zone="4">
+          <div class="zone-top">
+            <div>
+              <div class="zone-name"><i data-lucide="sprout" aria-hidden="true"></i>4 区</div>
+              <span class="text-small text-muted">玉米行组 D</span>
+            </div>
+            <span class="viz-badge">待机</span>
+          </div>
+          <div class="sensor-point text-small">S3 · 20/40/60 cm</div>
+          <div class="rows" aria-hidden="true">
+            <span class="row-line"></span>
+            <span class="row-line"></span>
+            <span class="row-line"></span>
+          </div>
+          <div class="zone-line text-small"><i data-lucide="droplets" aria-hidden="true"></i>滴灌支管</div>
+        </div>
+      </div>
+
+      <div class="legend text-small" aria-label="图例">
+        <span><i style="background: var(--blue)"></i>RS485 根区探头</span>
+        <span><i style="background: var(--primary)"></i>当前轮灌区</span>
+        <span><i style="background: var(--green)"></i>灌水路径</span>
+      </div>
+    </section>
+
+    <section class="system-column" aria-labelledby="system-title">
+      <div class="section-title">
+        <h3 id="system-title">控制与动力链路</h3>
+        <span class="text-small text-muted">本地优先</span>
+      </div>
+
+      <div class="lane">
+        <div class="lane-head">
+          <strong>低压决策链</strong>
+          <span class="text-small text-muted">SELV / 隔离</span>
+        </div>
+        <div class="flow-list">
+          <div class="flow-node" data-status="ok" data-node="sensors">
+            <i data-lucide="gauge" aria-hidden="true"></i>
+            <div class="node-copy">
+              <strong>根区与水力传感器</strong>
+              <span class="text-small">水分 · 温度 · 流量 · 压力</span>
+            </div>
+            <span class="state text-small">有效</span>
+          </div>
+          <span class="chain-arrow" aria-hidden="true"></span>
+          <div class="flow-node" data-status="active" data-node="controller">
+            <i data-lucide="cpu" aria-hidden="true"></i>
+            <div class="node-copy">
+              <strong>ESP32-S3 本地主控</strong>
+              <span class="text-small">状态机 · 互斥 · 限时 · 缓存</span>
+            </div>
+            <span id="controllerState" class="state text-small">运行</span>
+          </div>
+          <span class="chain-arrow" aria-hidden="true"></span>
+          <div class="flow-node" data-status="active" data-node="relay">
+            <i data-lucide="toggle-right" aria-hidden="true"></i>
+            <div class="node-copy">
+              <strong>隔离继电器接口</strong>
+              <span class="text-small">只驱动 24 VAC 阀与接触器线圈</span>
+            </div>
+            <span class="state text-small">Z2</span>
+          </div>
+          <div class="flow-node cloud-node" data-status="ok" data-node="cloud">
+            <i data-lucide="cloud" aria-hidden="true"></i>
+            <div class="node-copy">
+              <strong>Wi-Fi / 4G 遥测</strong>
+              <span class="text-small">可选，不承担水泵启停</span>
+            </div>
+            <span id="networkState" class="state text-small">在线</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lane power">
+        <div class="lane-head">
+          <strong>动力执行链</strong>
+          <span class="viz-badge">220 V</span>
+        </div>
+        <div class="flow-list">
+          <div class="flow-node" data-status="ok" data-node="mains">
+            <i data-lucide="zap" aria-hidden="true"></i>
+            <div class="node-copy">
+              <strong>市电与电机保护</strong>
+              <span class="text-small">断路器 · 过载 · 浪涌</span>
+            </div>
+            <span class="state text-small">正常</span>
+          </div>
+          <span class="chain-arrow" aria-hidden="true"></span>
+          <div class="flow-node" data-status="active" data-node="contactor">
+            <i data-lucide="power" aria-hidden="true"></i>
+            <div class="node-copy">
+              <strong>认证接触器</strong>
+              <span class="text-small">无自保持 · 上电默认断开</span>
+            </div>
+            <span id="pumpState" class="state text-small">吸合</span>
+          </div>
+          <span class="chain-arrow" aria-hidden="true"></span>
+          <div class="flow-node" data-status="active" data-node="valve">
+            <i data-lucide="git-branch" aria-hidden="true"></i>
+            <div class="node-copy">
+              <strong>总阀 + 分区阀</strong>
+              <span class="text-small">单区轮灌 · 顺序启停</span>
+            </div>
+            <span id="valveState" class="state text-small">Z2 开</span>
+          </div>
+        </div>
+        <div class="safety-line">
+          <i data-lucide="shield-check" aria-hidden="true"></i>
+          <div>
+            <strong>硬联锁</strong>
+            <span class="text-small text-muted">急停、低水位浮球、热过载直接串入接触器线圈；即使 ESP32 输出卡死也能断泵。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-list">
+        <div class="flow-node" data-status="ok" data-node="buffer">
+          <i data-lucide="database" aria-hidden="true"></i>
+          <div class="node-copy">
+            <strong>本地记录与 RTC</strong>
+            <span class="text-small">断网补传 · 事件时间戳</span>
+          </div>
+          <span id="bufferState" class="state text-small">同步</span>
+        </div>
+        <div class="flow-node" data-status="ok" data-node="interlock">
+          <i data-lucide="shield-check" aria-hidden="true"></i>
+          <div class="node-copy">
+            <strong>安全条件</strong>
+            <span class="text-small">传感器有效 · 流量证实 · 水位正常</span>
+          </div>
+          <span id="interlockState" class="state text-small">通过</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="status-strip" aria-live="polite">
+    <i data-lucide="activity" aria-hidden="true"></i>
+    <p id="decisionText" class="decision">2 区根区水分低于启动阈值，本地执行轮灌；流量、压力与水泵电流均已确认。</p>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const root = document.getElementById("corn-irrigation-system-map");
+    if (!root) return;
+
+    const scenarios = {
+      normal: {
+        decision: "2 区根区水分低于启动阈值，本地执行轮灌；流量、压力与水泵电流均已确认。",
+        zone2: "轮灌中",
+        sensors: ["有效", "ok"],
+        controller: ["运行", "active"],
+        relay: ["Z2", "active"],
+        cloud: ["在线", "ok"],
+        mains: ["正常", "ok"],
+        contactor: ["吸合", "active"],
+        valve: ["Z2 开", "active"],
+        buffer: ["同步", "ok"],
+        interlock: ["通过", "ok"]
+      },
+      offline: {
+        decision: "外网中断 37 min，本地调度继续；遥测写入本地缓存，断网不会改变水泵的本地控制权。",
+        zone2: "轮灌中",
+        sensors: ["有效", "ok"],
+        controller: ["运行", "active"],
+        relay: ["Z2", "active"],
+        cloud: ["断开", "off"],
+        mains: ["正常", "ok"],
+        contactor: ["吸合", "active"],
+        valve: ["Z2 开", "active"],
+        buffer: ["缓存中", "warn"],
+        interlock: ["通过", "ok"]
+      },
+      "soil-fault": {
+        decision: "2 区两路土壤探头均失联，自动灌溉锁定并触发本地报警；系统不会用缺测值启动水泵。",
+        zone2: "探头故障",
+        sensors: ["失联", "fault"],
+        controller: ["FAULT", "fault"],
+        relay: ["全部断开", "fault"],
+        cloud: ["在线", "ok"],
+        mains: ["正常", "ok"],
+        contactor: ["断开", "off"],
+        valve: ["全关", "off"],
+        buffer: ["已记录", "warn"],
+        interlock: ["锁定", "fault"]
+      },
+      "dry-fault": {
+        decision: "低水位浮球或流量确认失败，硬件联锁切断接触器；水泵停止、阀门关闭并保持故障状态。",
+        zone2: "停止",
+        sensors: ["缺水/无流", "fault"],
+        controller: ["FAULT", "fault"],
+        relay: ["全部断开", "fault"],
+        cloud: ["在线", "ok"],
+        mains: ["正常", "ok"],
+        contactor: ["硬件切断", "fault"],
+        valve: ["全关", "off"],
+        buffer: ["已记录", "warn"],
+        interlock: ["联锁动作", "fault"]
+      },
+      "power-return": {
+        decision: "市电恢复后水泵保持断开；系统完成 5 min 自检、阀门归位和输入复验，才允许重新进入自动模式。",
+        zone2: "禁止重启",
+        sensors: ["复验中", "warn"],
+        controller: ["自检", "warn"],
+        relay: ["保持断开", "off"],
+        cloud: ["重连中", "warn"],
+        mains: ["已恢复", "ok"],
+        contactor: ["保持断开", "off"],
+        valve: ["全关", "off"],
+        buffer: ["等待同步", "warn"],
+        interlock: ["等待复验", "warn"]
+      }
+    };
+
+    const nodes = {
+      sensors: root.querySelector('[data-node="sensors"]'),
+      controller: root.querySelector('[data-node="controller"]'),
+      relay: root.querySelector('[data-node="relay"]'),
+      cloud: root.querySelector('[data-node="cloud"]'),
+      mains: root.querySelector('[data-node="mains"]'),
+      contactor: root.querySelector('[data-node="contactor"]'),
+      valve: root.querySelector('[data-node="valve"]'),
+      buffer: root.querySelector('[data-node="buffer"]'),
+      interlock: root.querySelector('[data-node="interlock"]')
+    };
+
+    const stateElements = {
+      controller: document.getElementById("controllerState"),
+      network: document.getElementById("networkState"),
+      pump: document.getElementById("pumpState"),
+      valve: document.getElementById("valveState"),
+      buffer: document.getElementById("bufferState"),
+      interlock: document.getElementById("interlockState")
+    };
+
+    const zone2Status = document.getElementById("zone2Status");
+    const decisionText = document.getElementById("decisionText");
+
+    function setNode(name, tuple) {
+      const [text, status] = tuple;
+      const node = nodes[name];
+      if (!node) return;
+      node.dataset.status = status;
+      const state = node.querySelector(".state");
+      if (state) state.textContent = text;
+    }
+
+    function applyScenario(name) {
+      const data = scenarios[name];
+      if (!data) return;
+
+      root.dataset.scenario = name;
+      root.querySelectorAll("[data-scenario-button]").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.scenarioButton === name));
+      });
+
+      ["sensors", "controller", "relay", "cloud", "mains", "contactor", "valve", "buffer", "interlock"]
+        .forEach((nodeName) => setNode(nodeName, data[nodeName]));
+
+      zone2Status.textContent = data.zone2;
+      decisionText.textContent = data.decision;
+    }
+
+    root.querySelectorAll("[data-scenario-button]").forEach((button) => {
+      button.addEventListener("click", () => applyScenario(button.dataset.scenarioButton));
+    });
+
+    applyScenario("normal");
+  })();
+</script>

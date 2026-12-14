@@ -1,0 +1,26 @@
+Category,Item,Initial quantity,Critical specification,Notes
+Controller,ESP32-S3 controller,1,N16R8 or equivalent; 2+ UART; watchdog; secure provisioning,Exact board and pin map must follow vendor documentation
+Power,12 V DIN power supply,1,Industrial isolated supply; 12 V / 5 A recommended,Sized after measured DC load
+Power,5 V isolated DC-DC converter,1,5 V / 3 A; adequate surge margin,For ESP32 and local electronics
+Power,12 V LiFePO4 UPS,1,12.8 V 12 Ah or field-sized; low-temperature charge protection,UPS must not power the 220 V pump
+Controller,RTC module,1,DS3231 or equivalent with backup battery,Required for schedules across network outage
+Interface,Isolated RS485 modules,2,3.3 V logic; TVS and fail-safe bias,Daisy-chain buses with termination
+Interface,Industrial relay interface,6,Opto-isolated; 24 VDC coil; suitable contact rating,4 zone + 1 master + 1 pump contactor
+Safety,AC contactor,1,AC-3 rating and 220 V coil per pump nameplate,Licensed electrician selection
+Safety,Motor protection device,1,Adjustable thermal protection covering measured FLA,Coordinate with cable and contactor
+Safety,Contactor coil suppressor,1,Manufacturer-approved RC or varistor,Mount at coil terminals
+Safety,Emergency stop and selector,1,Lockable stop; auto/off/manual selection,Hardwired into safe control chain
+Safety,AC surge protection,1,Coordinated with supply and earthing,Local code and electrician review
+Interface,24 VAC valve transformer,1,2 A or load-sized; primary fuse,For master and zone valves
+Sensor,Industrial RS485 soil probe,9,IP68; moisture/temp/EC; shielded cable; unique address,3 representative stations x 3 depths
+Sensor,Air temperature/humidity probe,3,Radiation shield; RS485 or protected equivalent,2 canopy + 1 outside
+Sensor,PAR/light sensor,1,Canopy-level installation; maintenance-accessible,Optional if irrigation is not light-informed
+Sensor,Flow sensor,1,Pulse output; range matched to zone flow; filtration upstream,Install after filter
+Sensor,Pressure transmitter,1,RS485 or isolated analog; range confirmed by pump head,Install at pump discharge
+Sensor,Tank float switch,2,Mechanical low and high/overflow,Low float must be hardwired into pump stop circuit
+Sensor,Isolated pump current transmitter,1,4-20 mA range matched to pump FLA,Supports dry-run and overload detection
+Actuator,24 VAC master valve,1,Normally closed; serviceable; rated to line pressure,Positive shutoff required
+Actuator,24 VAC zone valve,4,Normally closed; one zone at a time,Provisional four-zone layout
+Enclosure,IP65 control enclosure,1,Separate mains and low-voltage zones; lockable service access,Include earth busbar and warning labels
+Cabinet,Wiring and protection accessories,1,DIN rail; terminals; fuses; glands; strain relief; shielded cable,Quantity and size field-dependent
+Optional,4G router or local gateway,1,Industrial temperature range; stable power,Site dependent
